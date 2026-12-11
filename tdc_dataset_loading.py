@@ -1,6 +1,7 @@
 import pandas as pd
 import numpy as np
 from rdkit import Chem
+import matplotlib.pyplot as plt
 
 def load_data():
     data = pd.read_csv("./datasets/dataset-source-doi-10_1021-acs_jcim_5b00642.csv")
@@ -20,10 +21,28 @@ def main():
     df = load_data()
     smiles = df.columns[2]
     target = df["logPapp"]
-    df["canon_smiles"] = df[smiles].apply(to_canonical)
+    print(min(df["logPapp"]))
+    print(max(df["logPapp"]))
+    df["canon_smiles"] = df[smiles].apply(to_canonical) # get same smiles for duplicated values
+    # df = df.dropna(subset=["canon_smiles",target]).copy()
+    # grouped = (df.groupby("canon_smiles")["logPapp"].agg(count="count", mean="mean", min="min", max="max",std="std").reset_index())
+    # print(grouped)
+    #print(df["canon_smiles"])
+    duplicates_sds=[]
+    grouped = df.groupby("canon_smiles")["logPapp"].agg(count="count", min="min", max="max", mean="mean", sd="std").reset_index()
+    duplicate_molecules = pd.DataFrame()
+    for i in range(len(grouped)):
+        if grouped.iloc[i]["count"]>1:
+            duplicates_sds.append(grouped.iloc[i]["sd"])
+    print(duplicates_sds)
+    duplicates_sds = np.array(duplicates_sds)
+    print("Maximum standard devn in duplicated molecule's log Papp values",duplicates_sds.max())
+    print("Minimum standard devn in duplicated molecule's log Papp values", duplicates_sds.min())
+    print("Mean of standard devn of duplicated molecule's log Papp values", duplicates_sds.mean())
+    print("Std devn standard devn in duplicated molecule's log Papp values", duplicates_sds.std())
 
-
-
-
+    fig, ax = plt.subplots()
+    ax.boxplot(duplicates_sds)
+    plt.show()
 if __name__ == "__main__":
     main()
