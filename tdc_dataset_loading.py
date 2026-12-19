@@ -60,6 +60,7 @@ def to_canonical(smi):
 
 def main():
     df = load_data()
+    eda(df)
     smiles = df.columns[2]
     target = df["logPapp"]
     #print(min(df["logPapp"]))

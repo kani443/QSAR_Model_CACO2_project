@@ -10,7 +10,7 @@ from rdkit import Chem
 from rdkit.Chem import Descriptors, rdFingerprintGenerator
 
 def load_data():
-    df = pd.read_csv("./datasets/removed_duplicates.csv")
+    df = pd.read_csv("./datasets/removed_fragmented_molecules.csv")
     return df
 
 def featurize_smiles(smiles_list:list[str]):
